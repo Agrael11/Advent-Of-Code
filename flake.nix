@@ -23,12 +23,25 @@
           includeCmake = false;
         }).androidsdk;
         sdk = pkgs.dotnetCorePackages.sdk_9_0;
+        desktopLibs = pkgs.lib.makeLibraryPath (with pkgs; [
+          fontconfig
+          libGL
+          xorg.libX11
+          xorg.libICE
+          xorg.libSM
+          xorg.libXi
+          xorg.libXrandr
+          xorg.libXcursor
+        ]);
       in {
         default = pkgs.mkShell {
           packages = [ sdk pkgs.mono pkgs.jdk17 ]
             ++ pkgs.lib.optional acceptAndroidLicense android;
           JAVA_HOME = pkgs.jdk17.home;
           shellHook = ''
+            ${pkgs.lib.optionalString pkgs.stdenv.isLinux ''
+              export LD_LIBRARY_PATH="${desktopLibs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            ''}
             ${pkgs.lib.optionalString acceptAndroidLicense ''
               export ANDROID_HOME="${android}/libexec/android-sdk"
               export ANDROID_SDK_ROOT="$ANDROID_HOME"
